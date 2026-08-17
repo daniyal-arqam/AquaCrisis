@@ -1,0 +1,6 @@
+{
+  "name": "Aqua Crisis",
+  "description": "Pakistan Clean Water Crisis awareness, story, interactive impact calculator, water source mapping, and commitment action platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

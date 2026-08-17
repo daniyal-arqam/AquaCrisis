@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "Commitment": {
+      "title": "Water Commitment (private)",
+      "description": "Private pledge record with contact details. Readable in Firebase Console only — not by the public website.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full name of the supporter"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 100,
+          "pattern": "^[^@]+@[^@]+\\.[^@]+$",
+          "description": "Contact email address (private)"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Phone or WhatsApp number (private)"
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "City or district location"
+        },
+        "supportType": {
+          "type": "string",
+          "enum": ["Monthly Donor", "Community Advocate", "Volunteer", "Corporate Sponsor"],
+          "description": "Type of support provided"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Pledged monthly contribution in USD"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional dedication message or note"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp when commitment was submitted"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional Firebase Auth UID if signed in"
+        }
+      },
+      "required": ["fullName", "email", "supportType", "createdAt"]
+    },
+    "PublicPledge": {
+      "title": "Public pledge wall",
+      "description": "Sanitized pledge shown on the site. Must never include email, phone, or userId.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "maxLength": 100 },
+        "city": { "type": "string", "maxLength": 80 },
+        "supportType": { "type": "string", "maxLength": 50 },
+        "amount": { "type": "number" },
+        "message": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["fullName", "supportType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/commitments/{commitmentId}": {
+      "schema": "Commitment",
+      "description": "Private collection. Create-only from the app. Email and phone are not publicly readable."
+    },
+    "/publicPledges/{pledgeId}": {
+      "schema": "PublicPledge",
+      "description": "Public advocates wall without contact details."
+    }
+  }
+}

@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidCommitment(data) {
+      return data.keys().hasAll(['fullName', 'email', 'supportType', 'createdAt'])
+        && data.keys().size() <= 9
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 100
+        && data.supportType is string && data.supportType.size() <= 50
+        && data.createdAt is string && data.createdAt.size() <= 50
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 30))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 80))
+        && (!('amount' in data) || (data.amount is number && data.amount >= 0))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 500))
+        && (!('userId' in data) || (
+          request.auth != null
+          && data.userId is string
+          && data.userId.size() <= 128
+          && data.userId == request.auth.uid
+        ));
+    }
+
+    function isValidPublicPledge(data) {
+      return data.keys().hasAll(['fullName', 'supportType', 'createdAt'])
+        && data.keys().hasOnly(['fullName', 'supportType', 'createdAt', 'city', 'amount', 'message'])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.supportType is string && data.supportType.size() <= 50
+        && data.createdAt is string && data.createdAt.size() <= 50
+        && (!('city' in data) || (data.city is string && data.city.size() <= 80))
+        && (!('amount' in data) || (data.amount is number && data.amount >= 0))
+        && (!('message' in data) || (data.message is string && data.message.size() <= 500));
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /commitments/{commitmentId} {
+      allow read: if false;
+      allow create: if isValidId(commitmentId) && isValidCommitment(incoming());
+      allow update, delete: if false;
+    }
+
+    match /publicPledges/{pledgeId} {
+      allow read: if true;
+      allow create: if isValidId(pledgeId) && isValidPublicPledge(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

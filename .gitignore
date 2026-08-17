@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build output
+build/
+dist/
+coverage/
+
+# Logs and OS
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment and secrets — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+serviceAccount*.json
+google-services.json
+GoogleService-Info.plist
+
+# Local Firebase client config (contains API keys)
+firebase-applet-config.json
+
+# Editor / tooling
+.vercel
+.idea/
+.vscode/
+*.local
